@@ -21,7 +21,7 @@ export default function Landing() {
 
         <div className="flex gap-3">
           <Link to="/login">
-            <Button variant="outline">
+            <Button className="bg-blue-600 hover:bg-blue-700">
               Login
             </Button>
           </Link>
@@ -61,7 +61,7 @@ export default function Landing() {
           </Link>
 
           <Link to="/login">
-            <Button size="lg" variant="outline">
+            <Button size="lg" className="bg-slate-800 hover:bg-slate-700">
               Login to Account
             </Button>
           </Link>
