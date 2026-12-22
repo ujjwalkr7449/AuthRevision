@@ -11,6 +11,9 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+app.include_router(signup_router, prefix="/api")
+
+
 @app.get("/")
 def home():
     return {"message": "Hello World"}
