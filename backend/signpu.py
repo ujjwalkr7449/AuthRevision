@@ -9,3 +9,7 @@ class SignupRequest(BaseModel):
     password:str
     
 #signup API endpoint
+@router.post("/singup")
+def signup(user:SignupRequest):
+    print(f"User {user.name} with email {user.email} signed up successfully!")
+    return {"message":f"User {user.name} with email {user.email} signed up successfully!"}
