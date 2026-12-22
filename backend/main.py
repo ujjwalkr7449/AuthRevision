@@ -1,5 +1,6 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from signup import router as signup_router
 app = FastAPI()
 
 app.add_middleware(
