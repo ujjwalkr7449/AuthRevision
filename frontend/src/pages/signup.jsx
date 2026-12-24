@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -9,8 +10,10 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { apiRequest, saveSession } from "@/lib/api";
 
 export default function Signup() {
+  const navigate = useNavigate();
 
   // Store input values
   const [name, setName] = useState("");
@@ -21,7 +24,8 @@ export default function Signup() {
   const [success, setSuccess] = useState("");
 
   // Handle signup form
-  const handleSignup = (e) => {
+  const [loading, setLoading] = useState(false);
+  const handleSignup = async (e) => {
     e.preventDefault();
 
     setError("");
@@ -42,18 +46,19 @@ export default function Signup() {
       return;
     }
 
-    // Frontend demonstration only.
-    // Later we will send this data to FastAPI.
-
-    const userData = {
-      name,
-      email,
-      password,
-    };
-
-    console.log("Signup Data:", userData);
-
-    setSuccess("Form validated! Ready to connect with backend.");
+    setLoading(true);
+    try {
+      const session = await apiRequest("/api/signup", {
+        method: "POST",
+        body: JSON.stringify({ name: name.trim(), email: email.trim(), password }),
+      });
+      saveSession(session);
+      navigate("/");
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -138,9 +143,10 @@ export default function Signup() {
 
             <Button
               type="submit"
+              disabled={loading}
               className="w-full bg-blue-600 hover:bg-blue-700"
             >
-              Create Account
+              {loading ? "Creating account…" : "Create Account"}
             </Button>
 
           </form>

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -9,8 +10,10 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { apiRequest, saveSession } from "@/lib/api";
 
 export default function Login() {
+  const navigate = useNavigate();
 
   // Store email and password
   const [email, setEmail] = useState("");
@@ -20,7 +23,8 @@ export default function Login() {
   const [success, setSuccess] = useState("");
 
   // Handle login form
-  const handleLogin = (e) => {
+  const [loading, setLoading] = useState(false);
+  const handleLogin = async (e) => {
     e.preventDefault();
 
     setError("");
@@ -31,17 +35,19 @@ export default function Login() {
       return;
     }
 
-    // Frontend demonstration only.
-    // Later we will send these values to FastAPI.
-
-    const loginData = {
-      email,
-      password,
-    };
-
-    console.log("Login Data:", loginData);
-
-    setSuccess("Form validated! Ready to connect with backend.");
+    setLoading(true);
+    try {
+      const session = await apiRequest("/api/login", {
+        method: "POST",
+        body: JSON.stringify({ email: email.trim(), password }),
+      });
+      saveSession(session);
+      navigate("/");
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -111,9 +117,10 @@ export default function Login() {
 
             <Button
               type="submit"
+              disabled={loading}
               className="w-full bg-blue-600 hover:bg-blue-700"
             >
-              Login
+              {loading ? "Logging in…" : "Login"}
             </Button>
 
           </form>

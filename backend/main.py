@@ -1,38 +1,38 @@
-from fastapi import FastAPI ,Depends
-from sqlalchemy.orm import Session
-from sqlalchemy import text
+import os
 
-from database import get_db
-
+from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from signup import router as signup_router
-from login import router as login_router
-app = FastAPI()
 
+from database import Base, engine
+from login import router as login_router
+from signup import router as signup_router
+import models  
+
+Base.metadata.create_all(bind=engine)
+
+app = FastAPI(title="AuthApp API")
+origins = [origin.strip() for origin in os.getenv("FRONTEND_ORIGINS", "http://localhost:5173").split(",")]
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=origins,
     allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_methods=["GET", "POST"],
+    allow_headers=["Authorization", "Content-Type"],
 )
 
 app.include_router(signup_router, prefix="/api")
 app.include_router(login_router, prefix="/api")
 
+
 @app.get("/")
 def home():
-    return {"message": "Hello World"}
+    return {"message": "AuthApp API is running"}
 
-# Test PostgreSQL connection
+
 @app.get("/db-check")
-def check_database(db: Session = Depends(get_db)):
-# Test PostgreSQL connection
-@app.get("/db-check")
-def check_database(db: Session = Depends(get_db)):
+def check_database():
+    from sqlalchemy import text
 
-    db.execute(text("SELECT 1"))
-
-    return {
-        "message": "PostgreSQL connected successfully!"
-    }
+    with engine.connect() as connection:
+        connection.execute(text("SELECT 1"))
+    return {"message": "PostgreSQL connected successfully"}

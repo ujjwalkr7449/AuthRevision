@@ -1,5 +1,6 @@
 
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
   ArrowRight,
@@ -7,8 +8,14 @@ import {
   Zap,
   Users,
 } from "lucide-react";
+import { clearSession } from "@/lib/api";
 
 export default function Landing() {
+  const navigate = useNavigate();
+  const [user] = useState(() => {
+    try { return JSON.parse(localStorage.getItem("auth_user")); } catch { return null; }
+  });
+  const logout = () => { clearSession(); navigate("/"); window.location.reload(); };
   return (
     <div className="min-h-screen bg-slate-950 text-white">
 
@@ -20,17 +27,18 @@ export default function Landing() {
         </h1>
 
         <div className="flex gap-3">
-          <Link to="/login">
+          {user ? <>
+            <span className="self-center text-sm text-slate-300">Hi, {user.name}</span>
+            <Button onClick={logout} className="bg-slate-800 hover:bg-slate-700">Log out</Button>
+          </> : <><Link to="/login">
             <Button className="bg-blue-600 hover:bg-blue-700">
               Login
             </Button>
-          </Link>
-
-          <Link to="/signup">
+          </Link><Link to="/signup">
             <Button className="bg-blue-600 hover:bg-blue-700">
               Sign Up
             </Button>
-          </Link>
+          </Link></>}
         </div>
       </nav>
 
@@ -51,7 +59,7 @@ export default function Landing() {
           experience a simple and reliable platform.
         </p>
 
-        <div className="flex flex-wrap justify-center gap-4 mt-8">
+        {!user && <div className="flex flex-wrap justify-center gap-4 mt-8">
 
           <Link to="/signup">
             <Button size="lg" className="bg-blue-600 hover:bg-blue-700">
@@ -66,7 +74,7 @@ export default function Landing() {
             </Button>
           </Link>
 
-        </div>
+        </div>}
       </section>
 
       {/* Features */}

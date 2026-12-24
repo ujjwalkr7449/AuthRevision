@@ -3,6 +3,20 @@
 @import "shadcn/tailwind.css";
 @import "@fontsource-variable/geist";
 
+/* Replace the narrow centered demo layout from the Vite starter. */
+body { min-width: 320px; }
+#root {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  text-align: left;
+  border: 0;
+}
+h1, h2 { color: inherit; }
+h1 { font-size: inherit; letter-spacing: inherit; margin: 0; }
+h2 { font-size: inherit; letter-spacing: inherit; margin: 0; }
+p { margin: 0; }
+
 @custom-variant dark (&:is(.dark *));
 
 :root {
