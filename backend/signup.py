@@ -16,11 +16,12 @@ class SignupRequest(BaseModel):
 
 
 @router.post("/signup", status_code=status.HTTP_201_CREATED)
+
 def signup(user: SignupRequest, db: Session = Depends(get_db)):
     email = user.email.lower()
+    
     if db.query(User).filter(User.email == email).first():
         raise HTTPException(status_code=409, detail="An account with this email already exists.")
-
     account = User(name=user.name.strip(), email=email, password_hash=hash_password(user.password))
     db.add(account)
     db.commit()
